@@ -3,10 +3,23 @@
 /* ===================================================================== */
 /* ----- flowing water ----- */
 const FLOWQ=[];const FLOWS=new Set();
+/* 7.0: flowing water carries a level in FLOWLV (memory only): sources (generated seas, bucket water) have no entry, flowing
+   cells 1..FLOW_MAX, falling cells -1. Falling or hanging flowing water only falls; water spreads sideways from a source or
+   from flowing water resting on something solid, at most FLOW_MAX cells, and flowing water drains when nothing feeds it. */
+const FLOWLV=new Map();const FLOW_MAX=7;
+function flowReset(){FLOWQ.length=0;FLOWS.clear();FLOWLV.clear();}
+/* the level water at (x,y,z) can spread sideways from, or -2 when it cannot (not water, or flowing water over air) */
+function flowFeed(x,y,z){
+  if(getBlock(x,y,z)!==B.WATER)return -2;
+  const lv=FLOWLV.get(x+','+y+','+z);
+  if(lv===undefined)return 0;
+  if(!DEFS[getBlock(x,y-1,z)].solid)return -2;
+  return lv<0?0:lv;
+}
 function flowPush(x,y,z){
   if(y<0||y>=WH)return;
   const k=x+','+y+','+z;
-  if(FLOWS.has(k)||FLOWQ.length>4000)return;
+  if(FLOWS.has(k)||FLOWQ.length>20000)return;
   FLOWS.add(k);FLOWQ.push([x,y,z]);
 }
 function flowAround(x,y,z){
@@ -26,17 +39,26 @@ function tickFlow(dt){
     FLOWS.delete(x+','+y+','+z);
     n++;
     if(!chunkAt(x,z))continue;
-    if(getBlock(x,y,z)!==B.AIR)continue;
-    const above=getBlock(x,y+1,z)===B.WATER;
-    let side=false,deep=false;
+    const k=x+','+y+','+z,here=getBlock(x,y,z),above=getBlock(x,y+1,z)===B.WATER;
+    let best=99,deep=false;
     for(const o of [[1,0],[-1,0],[0,1],[0,-1]]){
-      if(getBlock(x+o[0],y,z+o[1])===B.WATER){
-        side=true;
-        if(getBlock(x+o[0],y+1,z+o[1])===B.WATER)deep=true;
-      }
+      const f=flowFeed(x+o[0],y,z+o[1]);
+      if(f>=0){if(f+1<best)best=f+1;if(getBlock(x+o[0],y+1,z+o[1])===B.WATER)deep=true;}
     }
+    if(here===B.WATER){
+      /* flowing water drains when nothing feeds it any more */
+      const lv=FLOWLV.get(k);
+      if(lv===undefined)continue;
+      if(lv<0?above:(above||best<=lv))continue;
+      FLOWLV.delete(k);setBlock(x,y,z,B.AIR);flowAround(x,y,z);continue;
+    }
+    if(FLOWLV.has(k))FLOWLV.delete(k);
+    if(here!==B.AIR)continue;
     const belowSolid=DEFS[getBlock(x,y-1,z)].solid;
-    if(above||(side&&(deep||!belowSolid))){setBlock(x,y,z,B.WATER);lavaWaterCheck(x,y,z);}
+    let lvl=null;
+    if(above)lvl=-1;
+    else if(best<=FLOW_MAX&&(deep||!belowSolid))lvl=best;
+    if(lvl!==null){FLOWLV.set(k,lvl);setBlock(x,y,z,B.WATER);lavaWaterCheck(x,y,z);}
   }
 }
 

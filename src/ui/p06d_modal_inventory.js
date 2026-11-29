@@ -377,6 +377,7 @@ function restorePause(){if(paused&&playing&&!P.dead){const p=$('pause');if(p)p.s
 function pauseGame(){
   if(!playing||P.dead)return;
   paused=true;closeModal(true);
+  if(typeof scareClear==='function')scareClear();   /* 7.0: a scare never hangs over the pause menu */
   document.exitPointerLock&&document.exitPointerLock();
   $('p_mode').textContent='Mode: '+(P.mode==='c'?'Creative':'Survival');
   $('p_sound').textContent='Sound: '+(soundOn?'On':'Off');

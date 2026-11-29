@@ -7,6 +7,7 @@ function removeEnt(e){
   e.dead=true;
   if(e.mesh){scene.remove(e.mesh);}
   if(e.hrM){hrFree(e.hrM);e.hrM=null;}
+  if(e.puffs){for(const p of e.puffs)puffFree(p);e.puffs.length=0;}   /* 7.0: a mushroom cloud removed early takes its puffs */
 }
 function pruneEnts(){
   for(let i=entities.length-1;i>=0;i--)if(entities[i].dead)entities.splice(i,1);

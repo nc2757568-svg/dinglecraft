@@ -81,7 +81,7 @@ function renderDbgm(){
   const js=$('p_jsc');
   if(js)js.value=GR.jsc;
   const jsv=$('p_jscv');
-  if(jsv)jsv.textContent=GR.jsc+'%';
+  if(jsv)jsv.textContent=String(GR.jsc);
   const sp=$('p_spd');
   if(sp)sp.value=GAMESPD;
   const spv=$('p_spdv');
@@ -101,7 +101,7 @@ function renderDbgm(){
   const js2=$('p_jsc');
   if(js2&&js2.addEventListener)js2.addEventListener('input',e2=>{
     GR.jsc=Math.max(0,Math.min(100,+e2.target.value));
-    const v2=$('p_jscv');if(v2)v2.textContent=GR.jsc+'%';
+    const v2=$('p_jscv');if(v2)v2.textContent=String(GR.jsc);
   });
   const sp2=$('p_spd');
   if(sp2&&sp2.addEventListener)sp2.addEventListener('input',e2=>{

@@ -192,7 +192,7 @@ function disasterHardReset(){
   DIS.kind=null;DIS.data=null;fires.clear();setWind(0);disHud('');
 }
 function updateDisaster(dt){
-  if(!playing||!DIS.kind){setWind(0);return;}
+  if(!playing||!DIS.kind){setWind(0);if(playing&&dt>0&&fires.size)updateFires(dt);return;}   /* 7.0: fires burn between disasters too */
   if(dt>0)DIS.t+=dt;
   const d=DIS.data,left=DIS.dur-DIS.t;
   if(DIS.kind==='tornado'){
@@ -254,7 +254,7 @@ function updateDisaster(dt){
           for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)
             for(let y=DIS.gy+d.H-6;y<=DIS.gy+d.H-1;y++){
               if(Math.hypot(dx,dz)<=2.6&&getBlock(DIS.cx+dx,y,DIS.cz+dz)===B.AIR){
-                setBlock(DIS.cx+dx,y,DIS.cz+dz,B.LAVA);
+                setBlock(DIS.cx+dx,y,DIS.cz+dz,B.LAVA);lavaWaterCheck(DIS.cx+dx,y,DIS.cz+dz);
                 d.lava.push([DIS.cx+dx,y,DIS.cz+dz]);
               }
             }
@@ -284,7 +284,7 @@ function updateDisaster(dt){
             const hy=heightAt(fx,fz);
             if(hy<=DIS.gy-2)break;
             if(getBlock(fx,hy,fz)===B.AIR){
-              setBlock(fx,hy,fz,B.LAVA);
+              setBlock(fx,hy,fz,B.LAVA);lavaWaterCheck(fx,hy,fz);
               d.lava.push([fx,hy,fz]);
             }
           }
@@ -412,7 +412,7 @@ function updateLavaBomb(e,dt){
   if(e.vy<0&&(solidAt(fx,fy,fz)||e.age>8)){
     const ty=fy+ (solidAt(fx,fy,fz)?1:0);
     if(getBlock(fx,ty,fz)===B.AIR&&DIS.kind==='volcano'){
-      setBlock(fx,ty,fz,B.LAVA);
+      setBlock(fx,ty,fz,B.LAVA);lavaWaterCheck(fx,ty,fz);
       DIS.data.lava.push([fx,ty,fz]);
     }
     burstParticles(e.x,e.y+0.5,e.z,B.LAVA,10,0.8);

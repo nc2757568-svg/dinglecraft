@@ -14,6 +14,15 @@ function torchNear(x,y,z){
   }
   return false;
 }
+/* 7.0: the bed you sleep in makes a home: no Boomer spawns within 24 blocks of it (other monsters still do; break the bed and
+   the protection goes with it). A base can be kept, and the nights stay busy. */
+function boomerHomeBlocked(x,z){
+  if(!P||!P.spawn||DIM!=='over')return false;
+  const sx=P.spawn[0],sz=P.spawn[2];if(Math.hypot(x-sx,z-sz)>24)return false;
+  const bx=Math.floor(sx),by=Math.floor(P.spawn[1]-1.3),bz=Math.floor(sz);
+  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=-1;dy<=1;dy++)if(getBlock(bx+dx,by+dy,bz+dz)===B.BED)return true;
+  return false;
+}
 function mobsTick(dt){
   spawnT-=dt;
   if(spawnT>0)return;
@@ -54,7 +63,8 @@ function mobsTick(dt){
     }
     if(y>0&&mobClearOfPlayers(x,z)&&!(MGP_ON&&mgNoSpawn(x,z))){
       const r=Math.random();
-      spawnMob(r<0.35?'zombie':r<0.62?'skel':r<0.82?'boomer':'spider',x+0.5,y,z+0.5);
+      const mt=r<0.35?'zombie':r<0.62?'skel':r<0.82?'boomer':'spider';
+      if(!(mt==='boomer'&&boomerHomeBlocked(x,z)))spawnMob(mt,x+0.5,y,z+0.5);   /* 7.0: home is Boomer-free */
     }
   }
   if(p<8&&sunUp()){

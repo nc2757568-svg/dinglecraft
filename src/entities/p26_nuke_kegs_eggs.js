@@ -200,6 +200,8 @@ function nukeExplode(x,y,z){
   playS('boom');
   playS('rumble');
 }
+/* 7.0: a puff gives its geometry and material back when it goes */
+function puffFree(p){scene.remove(p.m);try{p.m.geometry.dispose();p.m.material.dispose();}catch(x){}}
 function updateNukefx(e,dt){
   e.age+=dt;
   /* expanding shockwave */
@@ -242,7 +244,7 @@ function updateNukefx(e,dt){
     const sc=(p.cap?1.5:1)*(0.6+p.age*0.5);
     p.m.scale.set(sc,sc,sc);
     if(p.m.material)p.m.material.opacity=Math.max(0,0.95*k);
-    if(p.age>life){scene.remove(p.m);e.puffs.splice(i,1);}
+    if(p.age>life){puffFree(p);e.puffs.splice(i,1);}
   }
   if(e.age>5&&e.puffs.length===0)removeEnt(e);
 }

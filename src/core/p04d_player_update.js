@@ -126,6 +126,11 @@ function updatePlayer(dt){
     }
     P.vy=clamp(P.vy,-3.2,8.6);
     P.fallD=0;
+  }else if(P.inLava){   /* 7.0: lava is thick: you sink slowly and can swim (slowly) up out of it */
+    P.vy-=5*dt;
+    if(KEY.Space&&!terrOpen&&!cineOpen)P.vy=lerp(P.vy,2.6,1-Math.exp(-dt*6));
+    P.vy=clamp(P.vy,-2,2.6);
+    P.fallD=0;
   }else{
     if(KEY.Space&&P.onGround&&!terrOpen&&!cineOpen){P.vy=powActive('jump')?12.5:((P.bigT||0)>0?9.6:8.2);P.exh+=0.2;playSStep();}
     P.vy-=GRAV*(GDG.grav?0.55:1)*dt;
@@ -137,7 +142,7 @@ function updatePlayer(dt){
   moveBody(P,P.vx*dt,P.vy*dt,P.vz*dt,P.sneak);
   rampSnap(P,true,0.6);
   /* fall damage */
-  if(!fly&&!P.inWater){
+  if(!fly&&!P.inWater&&!P.inLava){   /* 7.0: landing in lava burns, it is not a fall */
     if(!P.onGround&&P.vy<0)P.fallD+=-P.vy*dt;
     if(P.onGround&&!wasG){
       const _tb=getBlock(Math.floor(P.x),Math.floor(P.y)-1,Math.floor(P.z))===B.TRAMP;
@@ -233,6 +238,8 @@ function doMine(dt){
     MINE.active=true;MINE.x=hit.x;MINE.y=hit.y;MINE.z=hit.z;
     MINE.prog=0;MINE.need=breakTime(hit.id,heldStack());
   }
+  {const nd=breakTime(hit.id,heldStack());   /* 7.0: a tool switch mid-swing re-rates the block, keeping the share already mined */
+    if(nd!==MINE.need){if(MINE.need>0&&isFinite(MINE.need)&&isFinite(nd))MINE.prog*=nd/MINE.need;MINE.need=nd;}}
   MINE.prog+=dt;
   if(frameCount%9===0)burstParticles(hit.x+0.5+hit.nx*0.45,hit.y+0.5+hit.ny*0.45,hit.z+0.5+hit.nz*0.45,hit.id,2);
   if(MINE.prog>=MINE.need){
