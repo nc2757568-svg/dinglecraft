@@ -297,7 +297,8 @@ function updateMob(e,dt){
     if(T.boom){
       const trig=T.nuke?3.6:3;
       const cap=T.nuke?1.0:1.5;
-      if(td<trig){
+      /* 7.0: the fuse needs its target in sight and within a storey (no more blowing up the floor from the cave below) */
+      if(td<trig&&Math.abs(tty-e.y)<2.6&&(e.hissed||(_tb?agSees(_tb.A,e.x,e.y+e.h*0.8,e.z):mobSees(e)))){
         if(!e.hissed){e.hissed=true;playS('fuse');if(T.nuke)playS('rumble');}
         e.fuse+=dt;
         const rate=T.nuke?3:6;

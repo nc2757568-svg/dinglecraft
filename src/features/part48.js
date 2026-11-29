@@ -1,5 +1,5 @@
 /* PART 48 - JUMPSCARES (all art and audio original, drawn/synthesized in-engine) */
-const SCARE={t:0,kind:-1};
+const SCARE={t:0,kind:-1,cd:0};
 function drawScareGnome(g,w,h){
   g.fillStyle='#0a0a10';g.fillRect(0,0,w,h);
   const cx=w/2,s=w/260;
@@ -59,6 +59,12 @@ function tickScare(dt){
     }
   }
   if(!playing||paused||!P||P.dead)return;
-  if(Math.random()<(GR.jsc||0)/100)triggerScare((Math.random()*3)|0);
+  /* 7.0: GR.jsc is jumpscares per MINUTE, rolled against dt, so 144 fps scares no more often than 30 fps; never two at once
+     and at least 4 s apart. 100 (the top of the slider) keeps the original WALL TO WALL mode: a new scare the moment the last
+     one ends. One Math.random per frame, as before (og_trace counts them). */
+  const r=Math.random(),jsc=Math.max(0,+GR.jsc||0);
+  SCARE.cd=Math.max(0,(SCARE.cd||0)-dt);
+  if(jsc>0&&SCARE.t<=0&&(jsc>=100||(SCARE.cd<=0&&r<1-Math.exp(-jsc/60*dt)))){SCARE.cd=4;triggerScare((Math.random()*3)|0);}
 }
+function scareClear(){SCARE.t=0;SCARE.kind=-1;const el=$('scare');if(el)el.style.display='none';}
 

@@ -208,6 +208,8 @@ function setDim(d,x,y,z){
     if(P){P.x=x;P.y=y;P.z=z;P.vx=P.vy=P.vz=0;P.fallD=0;}
     return;
   }
+  endDisaster(true);   /* 7.0: a disaster stays in the dimension it started in */
+  flowReset();
   stashEnts();
   DIM=d;
   for(const [k,ch] of chunks)disposeChunkMeshes(ch);

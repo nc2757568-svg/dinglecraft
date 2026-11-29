@@ -63,7 +63,7 @@ function setBlock(x,y,z,id){
   }
   ch.dirty=true;
   if(id===B.WATER)flowAround(x,y,z);
-  else if(id===B.AIR&&old!==B.AIR)flowPush(x,y,z);
+  else if(id===B.AIR&&old!==B.AIR){flowPush(x,y,z);if(old===B.WATER)flowAround(x,y,z);}   /* 7.0: neighbours re-check (draining) */
   if(id===B.TCORE)TITQ.push({x,y,z,t:2.2,pT:0});
   if(lx===0)markDirty(cx-1,cz);
   if(lx===CH-1)markDirty(cx+1,cz);

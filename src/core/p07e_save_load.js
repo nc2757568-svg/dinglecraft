@@ -125,7 +125,7 @@ function resetWorld(){
   for(const e of entities)removeEnt(e);
   entities.length=0;
   disasterHardReset();
-  MINE.active=false;MINE.prog=0;cursorStack=null;hurtFlash=0;
+  MINE.active=false;MINE.prog=0;cursorStack=null;hurtFlash=0;flowReset();
 }
 function applySave(d){
   if(!d||d.f==null||!d.player)throw new Error('bad save');

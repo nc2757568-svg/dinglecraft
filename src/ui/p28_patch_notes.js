@@ -18,6 +18,10 @@ const PATCH_LOG=[
     'When a save fails (a full browser storage, usually) the game now says so out loud, and Save &amp; Quit asks before throwing the session away. Export World is your friend.',
     'Things that came back from a reload wrong now come back right: enchanted loot on the floor, Blocklings (they remember what block they were), snakes (they remember every apple), and fortress bosses (no surprise second Infernis).',
     'Critter Jars keep what they catch: tame dragons stay tame, aliens keep their names and their feelings about you. Bosses no longer fit in a jar, which ends the great Infernis farm.',
+    'JUMPSCARES ARE NOW MEASURED IN SCARES PER MINUTE, not per frame, so a 144 Hz monitor no longer means five times the screaming. They never pile up and give you 4 seconds to recover. 100 is still WALL TO WALL, for the brave and the unwell.',
+    'Boomers have to actually see you now. The one in the cave under your floor no longer blows a hole in your kitchen, and none spawn within 24 blocks of the bed you sleep in. Other monsters are still welcome.',
+    'Water placed against a cliff no longer drowns the known world: flowing water reaches 7 blocks, falls when it should, and drains when you take the source away. Lava hardens against the sea, can be swum out of, and landing in it is no longer also a fall.',
+    'Disasters stay in the dimension they started in, fires burn out between disasters instead of freezing mid-flame, and mushroom clouds clean up after themselves.',
   ]},
  {v:'6.9',label:'Release 1.0',title:'Replays',lines:[
     'REPLAYS: the game keeps your last 30 seconds ready. Press F8 and it saves as an MP4 video, sound, records and paintings included. Turn it on or off in Settings.',
